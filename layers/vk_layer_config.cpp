@@ -1,8 +1,8 @@
 /**************************************************************************
  *
- * Copyright 2014-2019 Valve Software
- * Copyright 2015-2019 Google Inc.
- * Copyright 2019 LunarG, Inc.
+ * Copyright 2014-2024 Valve Software
+ * Copyright 2015-2024 Google Inc.
+ * Copyright 2019-2024 LunarG, Inc.
  * All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,49 +16,40 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- *
- * Author: Jon Ashburn <jon@lunarg.com>
- * Author: Courtney Goeltzenleuchter <courtney@LunarG.com>
- * Author: Tobin Ehlis <tobin@lunarg.com>
- * Author: Mark Lobodzinski <mark@lunarg.com>
  **************************************************************************/
 #include "vk_layer_config.h"
-#include "vulkan/vk_sdk_platform.h"
-#include <fstream>
-#include <iostream>
-#include <map>
-#include <sstream>
-#include <string.h>
+
+#include <cstring>
 #include <string>
+#include <cstdlib>
 #include <sys/stat.h>
+
 #include <vulkan/vk_layer.h>
 
 #if defined(_WIN32)
 #include <windows.h>
+#include <direct.h>
+#define GetCurrentDir _getcwd
+#elif defined(VK_USE_PLATFORM_ANDROID_KHR)
+#include "error_message/logging.h"
+#include <charconv>
+#include <sys/system_properties.h>
+#include <unistd.h>
+#include "utils/android_ndk_types.h"
+#define GetCurrentDir getcwd
+#else
+#include <unistd.h>
+#define GetCurrentDir getcwd
 #endif
 
-#define MAX_CHARS_PER_LINE 4096
+#if defined(__ANDROID__)
+static void PropCallback(void *cookie, [[maybe_unused]] const char *name, const char *value, [[maybe_unused]] uint32_t serial) {
+    std::string *property = static_cast<std::string *>(cookie);
+    *property = value;
+}
+#endif
 
-class ConfigFile {
-   public:
-    ConfigFile();
-    ~ConfigFile();
-
-    const char *getOption(const std::string &_option);
-    void setOption(const std::string &_option, const std::string &_val);
-    std::string vk_layer_disables_env_var{};
-
-   private:
-    bool m_fileIsParsed;
-    std::map<std::string, std::string> m_valueMap;
-
-    std::string FindSettings();
-    void parseFile(const char *filename);
-};
-
-static ConfigFile g_configFileObj;
-
-std::string getEnvironment(const char *variable) {
+std::string GetEnvironment(const char *variable) {
 #if !defined(__ANDROID__) && !defined(_WIN32)
     const char *output = getenv(variable);
     return output == NULL ? "" : output;
@@ -72,302 +63,131 @@ std::string getEnvironment(const char *variable) {
     std::string output = buffer;
     delete[] buffer;
     return output;
+#elif defined(__ANDROID__)
+    std::string var = variable;
+
+    if (std::string_view{variable} != kForceDefaultCallbackKey) {
+        // kForceDefaultCallbackKey is a special key that needs to be recognized for backwards compatibilty.
+        // For all other strings, prefix the requested variable with "debug.vvl." so that desktop environment settings can be used
+        // on Android.
+        var = "debug.vvl." + var;
+    }
+
+    const prop_info *prop_info = __system_property_find(var.data());
+
+    if (prop_info) {
+        std::string property;
+        __system_property_read_callback(prop_info, PropCallback, &property);
+        return property;
+    } else {
+        return "";
+    }
 #else
     return "";
 #endif
 }
 
-VK_LAYER_EXPORT const char *getLayerOption(const char *_option) { return g_configFileObj.getOption(_option); }
-VK_LAYER_EXPORT const char *GetLayerEnvVar(const char *_option) {
-    g_configFileObj.vk_layer_disables_env_var = getEnvironment(_option);
-    return g_configFileObj.vk_layer_disables_env_var.c_str();
+void SetEnvironment(const char *variable, const char *value) {
+#if !defined(__ANDROID__) && !defined(_WIN32)
+    setenv(variable, value, 1);
+#elif defined(_WIN32)
+    SetEnvironmentVariable(variable, value);
+#elif defined(__ANDROID__)
+    (void)variable;
+    (void)value;
+    assert(false && "Not supported on android");
+#endif
 }
-
-// If option is NULL or stdout, return stdout, otherwise try to open option
-// as a filename. If successful, return file handle, otherwise stdout
-VK_LAYER_EXPORT FILE *getLayerLogOutput(const char *_option, const char *layerName) {
-    FILE *log_output = NULL;
-    if (!_option || !strcmp("stdout", _option))
-        log_output = stdout;
-    else {
-        log_output = fopen(_option, "w");
-        if (log_output == NULL) {
-            if (_option)
-                std::cout << std::endl
-                          << layerName << " ERROR: Bad output filename specified: " << _option << ". Writing to STDOUT instead"
-                          << std::endl
-                          << std::endl;
-            log_output = stdout;
-        }
-    }
-    return log_output;
-}
-
-// Map option strings to flag enum values
-VK_LAYER_EXPORT VkFlags GetLayerOptionFlags(std::string _option, std::unordered_map<std::string, VkFlags> const &enum_data,
-                                            uint32_t option_default) {
-    VkDebugReportFlagsEXT flags = option_default;
-    std::string option_list = g_configFileObj.getOption(_option.c_str());
-
-    while (option_list.length() != 0) {
-        // Find length of option string
-        std::size_t option_length = option_list.find(",");
-        if (option_length == option_list.npos) {
-            option_length = option_list.size();
-        }
-
-        // Get first option in list
-        const std::string option = option_list.substr(0, option_length);
-
-        auto enum_value = enum_data.find(option);
-        if (enum_value != enum_data.end()) {
-            flags |= enum_value->second;
-        }
-
-        // Remove first option from option_list
-        option_list.erase(0, option_length);
-        // Remove possible comma separator
-        std::size_t char_position = option_list.find(",");
-        if (char_position == 0) {
-            option_list.erase(char_position, 1);
-        }
-        // Remove possible space
-        char_position = option_list.find(" ");
-        if (char_position == 0) {
-            option_list.erase(char_position, 1);
-        }
-    }
-    return flags;
-}
-
-VK_LAYER_EXPORT void setLayerOption(const char *_option, const char *_val) { g_configFileObj.setOption(_option, _val); }
-
-// Constructor for ConfigFile. Initialize layers to log error messages to stdout by default. If a vk_layer_settings file is present,
-// its settings will override the defaults.
-ConfigFile::ConfigFile() : m_fileIsParsed(false) {
-    m_valueMap["khronos_validation.report_flags"] = "error";
-    m_valueMap["lunarg_core_validation.report_flags"] = "error";
-    m_valueMap["lunarg_object_tracker.report_flags"] = "error";
-    m_valueMap["lunarg_parameter_validation.report_flags"] = "error";
-    m_valueMap["google_threading.report_flags"] = "error";
-    m_valueMap["google_unique_objects.report_flags"] = "error";
-
-#ifdef WIN32
-    // For Windows, enable message logging AND OutputDebugString
-    m_valueMap["khronos_validation.debug_action"] =
-        "VK_DBG_LAYER_ACTION_DEFAULT,VK_DBG_LAYER_ACTION_LOG_MSG,VK_DBG_LAYER_ACTION_DEBUG_OUTPUT";
-    m_valueMap["lunarg_core_validation.debug_action"] =
-        "VK_DBG_LAYER_ACTION_DEFAULT,VK_DBG_LAYER_ACTION_LOG_MSG,VK_DBG_LAYER_ACTION_DEBUG_OUTPUT";
-    m_valueMap["lunarg_object_tracker.debug_action"] =
-        "VK_DBG_LAYER_ACTION_DEFAULT,VK_DBG_LAYER_ACTION_LOG_MSG,VK_DBG_LAYER_ACTION_DEBUG_OUTPUT";
-    m_valueMap["lunarg_parameter_validation.debug_action"] =
-        "VK_DBG_LAYER_ACTION_DEFAULT,VK_DBG_LAYER_ACTION_LOG_MSG,VK_DBG_LAYER_ACTION_DEBUG_OUTPUT";
-    m_valueMap["google_threading.debug_action"] =
-        "VK_DBG_LAYER_ACTION_DEFAULT,VK_DBG_LAYER_ACTION_LOG_MSG,VK_DBG_LAYER_ACTION_DEBUG_OUTPUT";
-    m_valueMap["google_unique_objects.debug_action"] =
-        "VK_DBG_LAYER_ACTION_DEFAULT,VK_DBG_LAYER_ACTION_LOG_MSG,VK_DBG_LAYER_ACTION_DEBUG_OUTPUT";
-#else   // WIN32
-    m_valueMap["khronos_validation.debug_action"] = "VK_DBG_LAYER_ACTION_DEFAULT,VK_DBG_LAYER_ACTION_LOG_MSG";
-    m_valueMap["lunarg_core_validation.debug_action"] = "VK_DBG_LAYER_ACTION_DEFAULT,VK_DBG_LAYER_ACTION_LOG_MSG";
-    m_valueMap["lunarg_object_tracker.debug_action"] = "VK_DBG_LAYER_ACTION_DEFAULT,VK_DBG_LAYER_ACTION_LOG_MSG";
-    m_valueMap["lunarg_parameter_validation.debug_action"] = "VK_DBG_LAYER_ACTION_DEFAULT,VK_DBG_LAYER_ACTION_LOG_MSG";
-    m_valueMap["google_threading.debug_action"] = "VK_DBG_LAYER_ACTION_DEFAULT,VK_DBG_LAYER_ACTION_LOG_MSG";
-    m_valueMap["google_unique_objects.debug_action"] = "VK_DBG_LAYER_ACTION_DEFAULT,VK_DBG_LAYER_ACTION_LOG_MSG";
-#endif  // WIN32
-    m_valueMap["khronos_validation.log_filename"] = "stdout";
-    m_valueMap["lunarg_core_validation.log_filename"] = "stdout";
-    m_valueMap["lunarg_object_tracker.log_filename"] = "stdout";
-    m_valueMap["lunarg_parameter_validation.log_filename"] = "stdout";
-    m_valueMap["google_threading.log_filename"] = "stdout";
-    m_valueMap["google_unique_objects.log_filename"] = "stdout";
-}
-
-ConfigFile::~ConfigFile() {}
-
-const char *ConfigFile::getOption(const std::string &_option) {
-    std::map<std::string, std::string>::const_iterator it;
-    if (!m_fileIsParsed) {
-        std::string settings_file = FindSettings();
-        parseFile(settings_file.c_str());
-    }
-
-    if ((it = m_valueMap.find(_option)) == m_valueMap.end())
-        return "";
-    else
-        return it->second.c_str();
-}
-
-void ConfigFile::setOption(const std::string &_option, const std::string &_val) {
-    if (!m_fileIsParsed) {
-        std::string settings_file = FindSettings();
-        parseFile(settings_file.c_str());
-    }
-
-    m_valueMap[_option] = _val;
-}
-
-std::string ConfigFile::FindSettings() {
-    struct stat info;
 
 #if defined(WIN32)
-    HKEY hive;
-    LSTATUS err = RegOpenKeyEx(HKEY_CURRENT_USER, "Software\\Khronos\\Vulkan\\Settings", 0, KEY_READ, &hive);
-    if (err == ERROR_SUCCESS) {
-        char name[2048];
-        DWORD i = 0, name_size = sizeof(name), type, value, value_size = sizeof(value);
-        while (ERROR_SUCCESS ==
-               RegEnumValue(hive, i++, name, &name_size, nullptr, &type, reinterpret_cast<LPBYTE>(&value), &value_size)) {
-            // Check if the registry entry is a dword with a value of zero
-            if (type != REG_DWORD || value != 0) {
-                continue;
-            }
+// Check for admin rights
+static inline bool IsHighIntegrity() {
+    HANDLE process_token;
+    if (OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY | TOKEN_QUERY_SOURCE, &process_token)) {
+        // Maximum possible size of SID_AND_ATTRIBUTES is maximum size of a SID + size of attributes DWORD.
+        uint8_t mandatory_label_buffer[SECURITY_MAX_SID_SIZE + sizeof(DWORD)];
+        DWORD buffer_size;
+        if (GetTokenInformation(process_token, TokenIntegrityLevel, mandatory_label_buffer, sizeof(mandatory_label_buffer),
+                                &buffer_size) != 0) {
+            const TOKEN_MANDATORY_LABEL *mandatory_label = (const TOKEN_MANDATORY_LABEL *)mandatory_label_buffer;
+            const DWORD sub_authority_count = *GetSidSubAuthorityCount(mandatory_label->Label.Sid);
+            const DWORD integrity_level = *GetSidSubAuthority(mandatory_label->Label.Sid, sub_authority_count - 1);
 
-            // Check if this actually points to a file
-            if ((stat(name, &info) != 0) || !(info.st_mode & S_IFREG)) {
-                continue;
-            }
-
-            // Use this file
-            RegCloseKey(hive);
-            return name;
+            CloseHandle(process_token);
+            return integrity_level > SECURITY_MANDATORY_MEDIUM_RID;
         }
 
-        RegCloseKey(hive);
-    }
-#else
-    std::string search_path = getEnvironment("XDG_DATA_HOME");
-    if (search_path == "") {
-        search_path = getEnvironment("HOME");
-        if (search_path != "") {
-            search_path += "/.local/share";
-        }
+        CloseHandle(process_token);
     }
 
-    // Use the vk_layer_settings.txt file from here, if it is present
-    if (search_path != "") {
-        std::string home_file = search_path + "/vulkan/settings.d/vk_layer_settings.txt";
-        if (stat(home_file.c_str(), &info) == 0) {
-            if (info.st_mode & S_IFREG) {
-                return home_file;
-            }
-        }
-    }
-
+    return false;
+}
 #endif
 
-    std::string env_path = getEnvironment("VK_LAYER_SETTINGS_PATH");
+// Ensure we are properly setting VK_USE_PLATFORM_METAL_EXT, VK_USE_PLATFORM_IOS_MVK, and VK_USE_PLATFORM_MACOS_MVK.
+#if __APPLE__
 
-    // If the path exists use it, else use vk_layer_settings
-    if (stat(env_path.c_str(), &info) == 0) {
-        // If this is a directory, look for vk_layer_settings within the directory
-        if (info.st_mode & S_IFDIR) {
-            return env_path + "/vk_layer_settings.txt";
-        }
-        return env_path;
-    }
-    return "vk_layer_settings.txt";
-}
+#ifndef VK_USE_PLATFORM_METAL_EXT
+#error "VK_USE_PLATFORM_METAL_EXT not defined!"
+#endif
 
-void ConfigFile::parseFile(const char *filename) {
-    std::ifstream file;
-    char buf[MAX_CHARS_PER_LINE];
+#include <TargetConditionals.h>
 
-    m_fileIsParsed = true;
+#if TARGET_OS_IOS
 
-    file.open(filename);
-    if (!file.good()) {
+#ifndef VK_USE_PLATFORM_IOS_MVK
+#error "VK_USE_PLATFORM_IOS_MVK not defined!"
+#endif
+
+#endif  //  TARGET_OS_IOS
+
+#if TARGET_OS_OSX
+
+#ifndef VK_USE_PLATFORM_MACOS_MVK
+#error "VK_USE_PLATFORM_MACOS_MVK not defined!"
+#endif
+
+#endif  // TARGET_OS_OSX
+
+#endif  // __APPLE__
+
+#ifdef VK_USE_PLATFORM_ANDROID_KHR
+
+// Require at least NDK 25 to build Validation Layers. Makes everything simpler to just have people building the layers to use a
+// recent version of the NDK.
+//
+// This avoids issues with older NDKs which complicate correct CMake builds:
+// Example:
+//
+// The NDK toolchain file in r23 contains a bug which means CMAKE_ANDROID_EXCEPTIONS might not be set correctly in some
+// circumstances, if not set directly by the developer.
+#if __NDK_MAJOR__ < 25
+#error "Validation Layers require at least NDK r25 or greater to build"
+#endif
+
+// This catches before dlopen fails if the default Android-26 layers are being used and attempted to be ran on Android 25 or below
+void __attribute__((constructor)) CheckAndroidVersion() {
+    const std::string version = GetEnvironment("ro.build.version.sdk");
+
+    if (version.empty()) {
         return;
     }
 
-    // read tokens from the file and form option, value pairs
-    file.getline(buf, MAX_CHARS_PER_LINE);
-    while (!file.eof()) {
-        char option[512];
-        char value[512];
+    constexpr uint32_t target_android_api = 26;
+    constexpr uint32_t android_api = __ANDROID_API__;
 
-        char *pComment;
+    static_assert(android_api >= target_android_api, "Vulkan-ValidationLayers is not supported on Android 25 and below");
 
-        // discard any comments delimited by '#' in the line
-        pComment = strchr(buf, '#');
-        if (pComment) *pComment = '\0';
+    uint32_t queried_version{};
 
-        if (sscanf(buf, " %511[^\n\t =] = %511[^\n \t]", option, value) == 2) {
-            std::string optStr(option);
-            std::string valStr(value);
-            m_valueMap[optStr] = valStr;
-        }
-        file.getline(buf, MAX_CHARS_PER_LINE);
+    if (std::from_chars(version.data(), version.data() + version.size(), queried_version).ec != std::errc()) {
+        return;
+    }
+
+    if (queried_version < target_android_api) {
+        __android_log_print(ANDROID_LOG_FATAL, "VALIDATION", "ERROR - Android version is %d and needs to be 26 or above.",
+                            queried_version);
     }
 }
 
-VK_LAYER_EXPORT void PrintMessageFlags(VkFlags vk_flags, char *msg_flags) {
-    bool separator = false;
-
-    msg_flags[0] = 0;
-    if (vk_flags & VK_DEBUG_REPORT_DEBUG_BIT_EXT) {
-        strcat(msg_flags, "DEBUG");
-        separator = true;
-    }
-    if (vk_flags & VK_DEBUG_REPORT_INFORMATION_BIT_EXT) {
-        if (separator) strcat(msg_flags, ",");
-        strcat(msg_flags, "INFO");
-        separator = true;
-    }
-    if (vk_flags & VK_DEBUG_REPORT_WARNING_BIT_EXT) {
-        if (separator) strcat(msg_flags, ",");
-        strcat(msg_flags, "WARN");
-        separator = true;
-    }
-    if (vk_flags & VK_DEBUG_REPORT_PERFORMANCE_WARNING_BIT_EXT) {
-        if (separator) strcat(msg_flags, ",");
-        strcat(msg_flags, "PERF");
-        separator = true;
-    }
-    if (vk_flags & VK_DEBUG_REPORT_ERROR_BIT_EXT) {
-        if (separator) strcat(msg_flags, ",");
-        strcat(msg_flags, "ERROR");
-    }
-}
-
-VK_LAYER_EXPORT void PrintMessageSeverity(VkFlags vk_flags, char *msg_flags) {
-    bool separator = false;
-
-    msg_flags[0] = 0;
-    if (vk_flags & VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT) {
-        strcat(msg_flags, "VERBOSE");
-        separator = true;
-    }
-    if (vk_flags & VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT) {
-        if (separator) strcat(msg_flags, ",");
-        strcat(msg_flags, "INFO");
-        separator = true;
-    }
-    if (vk_flags & VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT) {
-        if (separator) strcat(msg_flags, ",");
-        strcat(msg_flags, "WARN");
-        separator = true;
-    }
-    if (vk_flags & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT) {
-        if (separator) strcat(msg_flags, ",");
-        strcat(msg_flags, "ERROR");
-    }
-}
-
-VK_LAYER_EXPORT void PrintMessageType(VkFlags vk_flags, char *msg_flags) {
-    bool separator = false;
-
-    msg_flags[0] = 0;
-    if (vk_flags & VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT) {
-        strcat(msg_flags, "GEN");
-        separator = true;
-    }
-    if (vk_flags & VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT) {
-        strcat(msg_flags, "SPEC");
-        separator = true;
-    }
-    if (vk_flags & VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT) {
-        if (separator) strcat(msg_flags, ",");
-        strcat(msg_flags, "PERF");
-        separator = true;
-    }
-}
+#endif

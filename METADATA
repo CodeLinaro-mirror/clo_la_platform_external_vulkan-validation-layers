@@ -1,3 +1,19 @@
+# This project was upgraded with external_updater.
+# Usage: tools/external_updater/updater.sh update external/vulkan-validation-layers
+# For more info, check https://cs.android.com/android/platform/superproject/main/+/main:tools/external_updater/README.md
+
+name: "Vulkan-ValidationLayers"
+description: "The Khronos Vulkan Validation Layers Components consist of the Vulkan Validation Layers. The layers help validate Vulkan programs at runtime for development. When enabled the Vulkan loader will hook the layers into the Vulkan APIs so that they evaluate Vulkan API calls and flag the incorrect use of the API with callbacks. The layers are essential for developing Vulkan applications."
 third_party {
   license_type: NOTICE
+  last_upgrade_date {
+    year: 2026
+    month: 5
+    day: 27
+  }
+  identifier {
+    type: "Git"
+    value: "https://github.com/KhronosGroup/Vulkan-ValidationLayers/"
+    version: "876d576195b6afbe470a207252cd402d603e2775"
+  }
 }
