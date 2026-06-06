@@ -1,12 +1,17 @@
+# By default we install dependencies to the external directory
+/external/*
+
+# Ignore any build directories
+*build*/
+
 CMakeCache.txt
 CMakeLists.txt.user
 CMakeFiles/
 cmake_install.cmake
+CMakeUserPresets.json
 Makefile
 __pycache__
-# Ignore everything in external except the CMake file
-/external/*
-!/external/CMakeLists.txt
+.cache/
 *.so
 *.so.*
 _out64
@@ -19,10 +24,6 @@ out64/*
 *.vcxproj
 *.sdf
 *.filters
-build
-build32
-dbuild
-build-android/external
 *.config
 *.creator
 *.creator.user
@@ -30,3 +31,26 @@ build-android/external
 *.includes
 .vscode/
 .DS_Store
+.editorconfig
+scripts/.vs
+.*.sw[op]
+*~
+*.10x
+
+# BUILD.gn artifacts
+.cipd/
+.gclient
+.gclient_entries
+.gclient_previous_sync_commits
+.gcs_entries
+.gn
+build/
+buildtools/
+depot_tools/
+out/
+testing/
+third_party/
+tools/
+
+scripts/*.args.json
+scripts/*.pyproj
