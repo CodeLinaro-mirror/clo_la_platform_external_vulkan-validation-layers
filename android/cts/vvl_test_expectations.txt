@@ -1,0 +1,20 @@
+# VVL CTS Test Expectations
+# This file lists tests that should be excluded from the CTS run on Android.
+# Comments start with '#' or '//'.
+
+# Crashes loader/driver
+NegativeDeviceQueue.DeviceCreateEnabledLayerNamesPointer
+NegativeWsi.SwapchainMaintenance1ExtensionRelease
+
+# Crashes on Comet (multi-swapchain issues)
+PositiveWsi.QueueWaitsForPresentFence2
+PositiveWsi.PresentFenceRetiresPresentSemaphores
+
+# Fails due to static state persistence (library not unloaded between tests)
+NegativeLegacy.MultipleDifferentWarnings
+NegativeLegacy.MuteSingleWarning
+
+# Fails due to driver variants or upstream test bugs
+NegativeWsi.SwapchainMaintenance1ExtensionAcquire
+NegativeWsi.SwapchainMaintenance1ExtensionCaps
+NegativeWsi.PresentTimingsInvalidPresentMode

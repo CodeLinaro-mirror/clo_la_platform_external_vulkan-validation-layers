@@ -92,7 +92,7 @@ TEMPLATE = """// Copyright (C) 2026 The Android Open Source Project
 package {
     default_team: "trendy_team_android_gpu",
     default_applicable_licenses: [{DEFAULT_APPLICABLE_LICENSES}],
-    default_visibility: ["//visibility:private"],
+    default_visibility: ["//external/vulkan-validation-layers/android/cts"],
 }
 
 genrule {
