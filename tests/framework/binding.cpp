@@ -226,6 +226,16 @@ QueueCreateInfoArray::QueueCreateInfoArray(const std::vector<VkQueueFamilyProper
     }
 }
 
+#if defined(ANDROID_VVL_TESTS)
+Device::Device(VkPhysicalDevice phy, const VkDeviceCreateInfo &info) : physical_device_(phy) { Init(info); }
+
+Device::Device(VkPhysicalDevice phy, std::vector<const char *> &extension_names, VkPhysicalDeviceFeatures *features,
+               void *create_device_pnext, bool all_queue_count)
+    : physical_device_(phy) {
+    Init(extension_names, features, create_device_pnext, all_queue_count);
+}
+#endif
+
 void Device::Destroy() noexcept {
     if (!initialized()) {
         return;

@@ -478,3 +478,13 @@ VkFormat FindFormatWithoutFeatures(VkPhysicalDevice gpu, VkImageTiling tiling,
 VkFormat FindFormatWithoutFeatures2(VkPhysicalDevice gpu, VkImageTiling tiling, VkFormatFeatureFlags2 undesired_features);
 
 void PrintAndroid(const char *c);
+
+#if defined(ANDROID_VVL_TESTS) && defined(GTEST_HAS_EXCEPTIONS) && GTEST_HAS_EXCEPTIONS
+#include <stdexcept>
+namespace testing {
+namespace internal {
+inline GoogleTestFailureException::GoogleTestFailureException(const TestPartResult& failure)
+    : ::std::runtime_error(failure.message()) {}
+}
+}
+#endif
