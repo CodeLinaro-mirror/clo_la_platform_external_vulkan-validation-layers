@@ -102,6 +102,8 @@ EXPORT_HEADER_LIB_HEADERS_1 = ['SPIRV-Headers-includes_vvl']
 
 HEADER_LIBS_2 = ['SPIRV-Headers-includes_vvl']
 
+APEX_AVAILABLE_1 = ['com.android.graphics']
+
 SRCS_2 = [
     "utils/Table/*.py",
     "utils/update_build_version.py",
@@ -112,6 +114,8 @@ SRCS_3 = ['CHANGES']
 OUT_1 = ['build-version.inc']
 
 TOOLS_1 = ['SPIRV-Tools_utils_update_build_version_py_vvl']
+
+APEX_AVAILABLE_2 = ['com.android.graphics']
 
 SRCS_4 = [
     "utils/Table/*.py",
@@ -124,11 +128,15 @@ OUT_2 = ['OpenCLDebugInfo100.h']
 
 TOOLS_2 = ['SPIRV-Tools_utils_generate_language_headers_py_vvl']
 
+APEX_AVAILABLE_3 = ['com.android.graphics']
+
 SRCS_6 = [':SpirvHeaders_include_spirv_unified1_extinst_nonsemantic_shader_debuginfo_100_grammar_json_vvl']
 
 OUT_3 = ['NonSemanticShaderDebugInfo100.h']
 
 TOOLS_3 = ['SPIRV-Tools_utils_generate_language_headers_py_vvl']
+
+APEX_AVAILABLE_4 = ['com.android.graphics']
 
 SRCS_7 = [':SpirvHeaders_include_spirv_unified1_extinst_debuginfo_grammar_json_vvl']
 
@@ -136,7 +144,11 @@ OUT_4 = ['DebugInfo.h']
 
 TOOLS_4 = ['SPIRV-Tools_utils_generate_language_headers_py_vvl']
 
+APEX_AVAILABLE_5 = ['com.android.graphics']
+
 OUT_5 = ['core_tables_header.inc']
+
+APEX_AVAILABLE_6 = ['com.android.graphics']
 
 SRCS_8 = [
     "utils/Table/*.py",
@@ -167,7 +179,11 @@ OUT_6 = [
 
 TOOLS_5 = ['SPIRV-Tools_utils_ggt_py_vvl']
 
+APEX_AVAILABLE_7 = ['com.android.graphics']
+
 OUT_7 = ['core_tables_body.inc']
+
+APEX_AVAILABLE_8 = ['com.android.graphics']
 
 SRCS_10 = [
     "utils/Table/*.py",
@@ -179,6 +195,8 @@ SRCS_11 = [':SpirvHeaders_include_spirv_spir-v_xml_vvl']
 OUT_8 = ['generators.inc']
 
 TOOLS_6 = ['SPIRV-Tools_utils_generate_registry_tables_py_vvl']
+
+APEX_AVAILABLE_9 = ['com.android.graphics']
 
 CFLAGS_3 = ['-Wno-implicit-fallthrough']
 
@@ -203,6 +221,8 @@ EXPORT_HEADER_LIB_HEADERS_2 = ['SPIRV-Headers-includes_vvl']
 
 HEADER_LIBS_3 = ['SPIRV-Headers-includes_vvl']
 
+APEX_AVAILABLE_10 = ['com.android.graphics']
+
 CFLAGS_4 = ['-Wno-implicit-fallthrough']
 
 LOCAL_INCLUDE_DIRS_4 = [
@@ -226,7 +246,11 @@ EXPORT_HEADER_LIB_HEADERS_3 = ['SPIRV-Headers-includes_vvl']
 
 HEADER_LIBS_4 = ['SPIRV-Headers-includes_vvl']
 
+APEX_AVAILABLE_11 = ['com.android.graphics']
+
 EXPORT_INCLUDE_DIRS_4 = ['include']
+
+APEX_AVAILABLE_12 = ['com.android.graphics']
 
 HEADER_LIBS_5 = ['SPIRV-Headers-includes-unified1_vvl']
 
@@ -301,6 +325,8 @@ cc_library_static {
     sdk_version: "current",
     stl: "c++_static",
     header_libs: [{HEADER_LIBS_2}],
+    apex_available: [
+{APEX_AVAILABLE_1}    ],
     min_sdk_version: "36",
 }
 
@@ -320,6 +346,8 @@ cc_genrule {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+{APEX_AVAILABLE_2}    ],
 }
 
 python_binary_host {
@@ -338,6 +366,8 @@ cc_genrule {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+{APEX_AVAILABLE_3}    ],
 }
 
 cc_genrule {
@@ -349,6 +379,8 @@ cc_genrule {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+{APEX_AVAILABLE_4}    ],
 }
 
 cc_genrule {
@@ -360,6 +392,8 @@ cc_genrule {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+{APEX_AVAILABLE_5}    ],
 }
 
 cc_genrule {
@@ -370,6 +404,8 @@ cc_genrule {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+{APEX_AVAILABLE_6}    ],
 }
 
 python_binary_host {
@@ -390,6 +426,8 @@ cc_genrule {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+{APEX_AVAILABLE_7}    ],
 }
 
 cc_genrule {
@@ -400,6 +438,8 @@ cc_genrule {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+{APEX_AVAILABLE_8}    ],
 }
 
 python_binary_host {
@@ -418,6 +458,8 @@ cc_genrule {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+{APEX_AVAILABLE_9}    ],
 }
 
 cc_library_static {
@@ -435,6 +477,8 @@ cc_library_static {
     sdk_version: "current",
     stl: "c++_static",
     header_libs: [{HEADER_LIBS_3}],
+    apex_available: [
+{APEX_AVAILABLE_10}    ],
     min_sdk_version: "36",
 }
 
@@ -453,6 +497,8 @@ cc_library_static {
     sdk_version: "current",
     stl: "c++_static",
     header_libs: [{HEADER_LIBS_4}],
+    apex_available: [
+{APEX_AVAILABLE_11}    ],
     min_sdk_version: "36",
 }
 
@@ -462,6 +508,8 @@ cc_library_headers {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+{APEX_AVAILABLE_12}    ],
     min_sdk_version: "36",
 }
 
@@ -525,43 +573,55 @@ if __name__ == "__main__":
     bpContent = bpContent.replace("{EXPORT_INCLUDE_DIRS_5}", genBpStringList(EXPORT_INCLUDE_DIRS_5, is_single_line=True))
     bpContent = bpContent.replace("{GENERATED_HEADERS_5}", genBpStringList(GENERATED_HEADERS_5))
     bpContent = bpContent.replace("{HEADER_LIBS_5}", genBpStringList(HEADER_LIBS_5, is_single_line=True))
+    bpContent = bpContent.replace("{APEX_AVAILABLE_12}", genBpStringList(APEX_AVAILABLE_12))
     bpContent = bpContent.replace("{EXPORT_INCLUDE_DIRS_4}", genBpStringList(EXPORT_INCLUDE_DIRS_4, is_single_line=True))
+    bpContent = bpContent.replace("{APEX_AVAILABLE_11}", genBpStringList(APEX_AVAILABLE_11))
     bpContent = bpContent.replace("{HEADER_LIBS_4}", genBpStringList(HEADER_LIBS_4, is_single_line=True))
     bpContent = bpContent.replace("{EXPORT_HEADER_LIB_HEADERS_3}", genBpStringList(EXPORT_HEADER_LIB_HEADERS_3, is_single_line=True))
     bpContent = bpContent.replace("{EXPORT_INCLUDE_DIRS_3}", genBpStringList(EXPORT_INCLUDE_DIRS_3, is_single_line=True))
     bpContent = bpContent.replace("{GENERATED_HEADERS_4}", genBpStringList(GENERATED_HEADERS_4))
     bpContent = bpContent.replace("{LOCAL_INCLUDE_DIRS_4}", genBpStringList(LOCAL_INCLUDE_DIRS_4))
     bpContent = bpContent.replace("{CFLAGS_4}", genBpStringList(CFLAGS_4, is_single_line=True))
+    bpContent = bpContent.replace("{APEX_AVAILABLE_10}", genBpStringList(APEX_AVAILABLE_10))
     bpContent = bpContent.replace("{HEADER_LIBS_3}", genBpStringList(HEADER_LIBS_3, is_single_line=True))
     bpContent = bpContent.replace("{EXPORT_HEADER_LIB_HEADERS_2}", genBpStringList(EXPORT_HEADER_LIB_HEADERS_2, is_single_line=True))
     bpContent = bpContent.replace("{EXPORT_INCLUDE_DIRS_2}", genBpStringList(EXPORT_INCLUDE_DIRS_2, is_single_line=True))
     bpContent = bpContent.replace("{GENERATED_HEADERS_3}", genBpStringList(GENERATED_HEADERS_3))
     bpContent = bpContent.replace("{LOCAL_INCLUDE_DIRS_3}", genBpStringList(LOCAL_INCLUDE_DIRS_3))
     bpContent = bpContent.replace("{CFLAGS_3}", genBpStringList(CFLAGS_3, is_single_line=True))
+    bpContent = bpContent.replace("{APEX_AVAILABLE_9}", genBpStringList(APEX_AVAILABLE_9))
     bpContent = bpContent.replace("{TOOLS_6}", genBpStringList(TOOLS_6, is_single_line=True))
     bpContent = bpContent.replace("{OUT_8}", genBpStringList(OUT_8, is_single_line=True))
     bpContent = bpContent.replace("{SRCS_11}", genBpStringList(SRCS_11, is_single_line=True))
     bpContent = bpContent.replace("{SRCS_10}", genBpStringList(SRCS_10))
+    bpContent = bpContent.replace("{APEX_AVAILABLE_8}", genBpStringList(APEX_AVAILABLE_8))
     bpContent = bpContent.replace("{OUT_7}", genBpStringList(OUT_7, is_single_line=True))
+    bpContent = bpContent.replace("{APEX_AVAILABLE_7}", genBpStringList(APEX_AVAILABLE_7))
     bpContent = bpContent.replace("{TOOLS_5}", genBpStringList(TOOLS_5, is_single_line=True))
     bpContent = bpContent.replace("{OUT_6}", genBpStringList(OUT_6))
     bpContent = bpContent.replace("{SRCS_9}", genBpStringList(SRCS_9))
     bpContent = bpContent.replace("{SRCS_8}", genBpStringList(SRCS_8))
+    bpContent = bpContent.replace("{APEX_AVAILABLE_6}", genBpStringList(APEX_AVAILABLE_6))
     bpContent = bpContent.replace("{OUT_5}", genBpStringList(OUT_5, is_single_line=True))
+    bpContent = bpContent.replace("{APEX_AVAILABLE_5}", genBpStringList(APEX_AVAILABLE_5))
     bpContent = bpContent.replace("{TOOLS_4}", genBpStringList(TOOLS_4, is_single_line=True))
     bpContent = bpContent.replace("{OUT_4}", genBpStringList(OUT_4, is_single_line=True))
     bpContent = bpContent.replace("{SRCS_7}", genBpStringList(SRCS_7, is_single_line=True))
+    bpContent = bpContent.replace("{APEX_AVAILABLE_4}", genBpStringList(APEX_AVAILABLE_4))
     bpContent = bpContent.replace("{TOOLS_3}", genBpStringList(TOOLS_3, is_single_line=True))
     bpContent = bpContent.replace("{OUT_3}", genBpStringList(OUT_3, is_single_line=True))
     bpContent = bpContent.replace("{SRCS_6}", genBpStringList(SRCS_6, is_single_line=True))
+    bpContent = bpContent.replace("{APEX_AVAILABLE_3}", genBpStringList(APEX_AVAILABLE_3))
     bpContent = bpContent.replace("{TOOLS_2}", genBpStringList(TOOLS_2, is_single_line=True))
     bpContent = bpContent.replace("{OUT_2}", genBpStringList(OUT_2, is_single_line=True))
     bpContent = bpContent.replace("{SRCS_5}", genBpStringList(SRCS_5, is_single_line=True))
     bpContent = bpContent.replace("{SRCS_4}", genBpStringList(SRCS_4))
+    bpContent = bpContent.replace("{APEX_AVAILABLE_2}", genBpStringList(APEX_AVAILABLE_2))
     bpContent = bpContent.replace("{TOOLS_1}", genBpStringList(TOOLS_1, is_single_line=True))
     bpContent = bpContent.replace("{OUT_1}", genBpStringList(OUT_1, is_single_line=True))
     bpContent = bpContent.replace("{SRCS_3}", genBpStringList(SRCS_3, is_single_line=True))
     bpContent = bpContent.replace("{SRCS_2}", genBpStringList(SRCS_2))
+    bpContent = bpContent.replace("{APEX_AVAILABLE_1}", genBpStringList(APEX_AVAILABLE_1))
     bpContent = bpContent.replace("{HEADER_LIBS_2}", genBpStringList(HEADER_LIBS_2, is_single_line=True))
     bpContent = bpContent.replace("{EXPORT_HEADER_LIB_HEADERS_1}", genBpStringList(EXPORT_HEADER_LIB_HEADERS_1, is_single_line=True))
     bpContent = bpContent.replace("{EXPORT_INCLUDE_DIRS_1}", genBpStringList(EXPORT_INCLUDE_DIRS_1, is_single_line=True))

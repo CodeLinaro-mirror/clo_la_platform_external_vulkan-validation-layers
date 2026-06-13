@@ -153,6 +153,9 @@ cc_library_static {
     sdk_version: "current",
     stl: "c++_static",
     header_libs: ["SPIRV-Headers-includes_vvl"],
+    apex_available: [
+        "com.android.graphics",
+    ],
     min_sdk_version: "36",
 }
 
@@ -174,6 +177,9 @@ cc_genrule {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+        "com.android.graphics",
+    ],
 }
 
 python_binary_host {
@@ -194,6 +200,9 @@ cc_genrule {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+        "com.android.graphics",
+    ],
 }
 
 cc_genrule {
@@ -205,6 +214,9 @@ cc_genrule {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+        "com.android.graphics",
+    ],
 }
 
 cc_genrule {
@@ -216,6 +228,9 @@ cc_genrule {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+        "com.android.graphics",
+    ],
 }
 
 cc_genrule {
@@ -226,6 +241,9 @@ cc_genrule {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+        "com.android.graphics",
+    ],
 }
 
 python_binary_host {
@@ -264,6 +282,9 @@ cc_genrule {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+        "com.android.graphics",
+    ],
 }
 
 cc_genrule {
@@ -274,6 +295,9 @@ cc_genrule {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+        "com.android.graphics",
+    ],
 }
 
 python_binary_host {
@@ -294,6 +318,9 @@ cc_genrule {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+        "com.android.graphics",
+    ],
 }
 
 cc_library_static {
@@ -439,6 +466,9 @@ cc_library_static {
     sdk_version: "current",
     stl: "c++_static",
     header_libs: ["SPIRV-Headers-includes_vvl"],
+    apex_available: [
+        "com.android.graphics",
+    ],
     min_sdk_version: "36",
 }
 
@@ -468,6 +498,9 @@ cc_library_static {
     sdk_version: "current",
     stl: "c++_static",
     header_libs: ["SPIRV-Headers-includes_vvl"],
+    apex_available: [
+        "com.android.graphics",
+    ],
     min_sdk_version: "36",
 }
 
@@ -477,6 +510,9 @@ cc_library_headers {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+        "com.android.graphics",
+    ],
     min_sdk_version: "36",
 }
 

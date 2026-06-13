@@ -40,6 +40,8 @@ LICENSE_TEXT = ['LICENSE']
 
 EXPORT_INCLUDE_DIRS_1 = ['include']
 
+APEX_AVAILABLE = ['com.android.graphics']
+
 EXPORT_INCLUDE_DIRS_2 = ['include/spirv/unified1']
 
 TEMPLATE = """// Copyright (C) 2026 The Android Open Source Project
@@ -76,6 +78,8 @@ cc_library_headers {
     vendor_available: true,
     host_supported: true,
     sdk_version: "current",
+    apex_available: [
+{APEX_AVAILABLE}    ],
     min_sdk_version: "36",
 }
 
@@ -143,6 +147,7 @@ if __name__ == "__main__":
     bpContent = bpContent.replace("{LICENSE_KINDS}", genBpStringList(LICENSE_KINDS, is_single_line=True))
     bpContent = bpContent.replace("{LICENSE_TEXT}", genBpStringList(LICENSE_TEXT, is_single_line=True))
     bpContent = bpContent.replace("{EXPORT_INCLUDE_DIRS_1}", genBpStringList(EXPORT_INCLUDE_DIRS_1))
+    bpContent = bpContent.replace("{APEX_AVAILABLE}", genBpStringList(APEX_AVAILABLE))
     bpContent = bpContent.replace("{EXPORT_INCLUDE_DIRS_2}", genBpStringList(EXPORT_INCLUDE_DIRS_2))
 
     with open(BP_PATH, "w") as f:

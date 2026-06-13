@@ -134,6 +134,8 @@ CFLAGS_1 = [
     "-Wno-missing-field-initializers",
 ]
 
+APEX_AVAILABLE_1 = ['com.android.graphics']
+
 STATIC_LIBS_2 = [
     "libvulkan_layer_utils",
     "SPIRV-Tools_source_libSPIRV-Tools_a_vvl",
@@ -180,6 +182,8 @@ CFLAGS_2 = [
     "-Wno-error=non-virtual-dtor",
     "-Wno-error",
 ]
+
+APEX_AVAILABLE_2 = ['com.android.graphics']
 
 TEMPLATE = """// Copyright (C) 2026 The Android Open Source Project
 //
@@ -233,6 +237,8 @@ cc_library_static {
 {CFLAGS_1}    ],
     sdk_version: "current",
     stl: "libc++_static",
+    apex_available: [
+{APEX_AVAILABLE_1}    ],
     min_sdk_version: "36",
 }
 
@@ -254,6 +260,8 @@ cc_library_shared {
 {CFLAGS_2}    ],
     sdk_version: "current",
     stl: "libc++_static",
+    apex_available: [
+{APEX_AVAILABLE_2}    ],
     min_sdk_version: "36",
 }
 """
@@ -297,11 +305,13 @@ if __name__ == "__main__":
     vvlSrcs = expandGlobs(VVL_GLOB_PATTERNS)
 
     bpContent = TEMPLATE
+    bpContent = bpContent.replace("{APEX_AVAILABLE_2}", genBpStringList(APEX_AVAILABLE_2))
     bpContent = bpContent.replace("{CFLAGS_2}", genBpStringList(CFLAGS_2))
     bpContent = bpContent.replace("{LOCAL_INCLUDE_DIRS_2}", genBpStringList(LOCAL_INCLUDE_DIRS_2))
     bpContent = bpContent.replace("{HEADER_LIBS_2}", genBpStringList(HEADER_LIBS_2))
     bpContent = bpContent.replace("{SHARED_LIBS_2}", genBpStringList(SHARED_LIBS_2))
     bpContent = bpContent.replace("{STATIC_LIBS_2}", genBpStringList(STATIC_LIBS_2))
+    bpContent = bpContent.replace("{APEX_AVAILABLE_1}", genBpStringList(APEX_AVAILABLE_1))
     bpContent = bpContent.replace("{CFLAGS_1}", genBpStringList(CFLAGS_1))
     bpContent = bpContent.replace("{EXPORT_INCLUDE_DIRS}", genBpStringList(EXPORT_INCLUDE_DIRS))
     bpContent = bpContent.replace("{LOCAL_INCLUDE_DIRS_1}", genBpStringList(LOCAL_INCLUDE_DIRS_1))

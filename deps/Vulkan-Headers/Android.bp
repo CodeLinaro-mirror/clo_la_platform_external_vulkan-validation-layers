@@ -21,6 +21,9 @@ cc_library_headers {
     vendor_available: true,
     host_supported: true,
     sdk_version: "24",
+    apex_available: [
+        "com.android.graphics",
+    ],
     min_sdk_version: "36",
 }
 

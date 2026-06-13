@@ -26,6 +26,8 @@ BP_PATH = os.path.join(TARGET_DIR, "Android.bp")
 # === Template ===
 EXPORT_INCLUDE_DIRS = ['include']
 
+APEX_AVAILABLE = ['com.android.graphics']
+
 SRCS = ['registry/vk.xml']
 
 TEMPLATE = """// Copyright (C) 2026 The Android Open Source Project
@@ -51,6 +53,8 @@ cc_library_headers {
     vendor_available: true,
     host_supported: true,
     sdk_version: "24",
+    apex_available: [
+{APEX_AVAILABLE}    ],
     min_sdk_version: "36",
 }
 
@@ -76,6 +80,7 @@ if __name__ == "__main__":
     with open(BP_PATH, "w") as f:
         bp_content = TEMPLATE
         bp_content = bp_content.replace("{SRCS}", genBpStringList(SRCS, is_single_line=True))
+        bp_content = bp_content.replace("{APEX_AVAILABLE}", genBpStringList(APEX_AVAILABLE))
         bp_content = bp_content.replace("{EXPORT_INCLUDE_DIRS}", genBpStringList(EXPORT_INCLUDE_DIRS, is_single_line=True))
         f.write(bp_content)
 
