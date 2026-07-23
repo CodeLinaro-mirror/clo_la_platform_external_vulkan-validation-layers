@@ -44,13 +44,13 @@ scripts/.vs
 .gclient_previous_sync_commits
 .gcs_entries
 .gn
-build/
-buildtools/
-depot_tools/
-out/
-testing/
-third_party/
-tools/
+/build/
+/buildtools/
+/depot_tools/
+/out/
+/testing/
+/third_party/
+/tools/
 
 scripts/*.args.json
 scripts/*.pyproj
