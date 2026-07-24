@@ -215,12 +215,18 @@ class QueueCreateInfoArray {
 
 class Device : public internal::Handle<VkDevice> {
   public:
+#if defined(ANDROID_VVL_TESTS)
+    explicit Device(VkPhysicalDevice phy, const VkDeviceCreateInfo &info);
+    explicit Device(VkPhysicalDevice phy, std::vector<const char *> &extension_names, VkPhysicalDeviceFeatures *features = nullptr,
+                    void *create_device_pnext = nullptr, bool all_queue_count = false);
+#else
     explicit Device(VkPhysicalDevice phy, const VkDeviceCreateInfo &info) : physical_device_(phy) { Init(info); }
     explicit Device(VkPhysicalDevice phy, std::vector<const char *> &extension_names, VkPhysicalDeviceFeatures *features = nullptr,
                     void *create_device_pnext = nullptr, bool all_queue_count = false)
         : physical_device_(phy) {
         Init(extension_names, features, create_device_pnext, all_queue_count);
     }
+#endif
 
     ~Device() noexcept;
     void Destroy() noexcept;

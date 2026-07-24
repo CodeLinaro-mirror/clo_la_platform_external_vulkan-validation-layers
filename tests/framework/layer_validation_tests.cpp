@@ -12,6 +12,9 @@
  */
 #include <cmath>
 #include <vector>
+#if defined(ANDROID_VVL_TESTS)
+#include <exception>
+#endif
 #include "layer_validation_tests.h"
 #include "utils/convert_utils.h"
 
