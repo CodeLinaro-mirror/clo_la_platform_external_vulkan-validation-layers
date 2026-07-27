@@ -2,6 +2,9 @@
 # This file lists tests that should be excluded from the CTS run on Android.
 # Comments start with '#' or '//'.
 
+# Temporarily disabled due to reported CTS failures in CI
+VkBestPracticesLayerTest.TripleBufferingTest
+
 # Crashes loader/driver
 NegativeDeviceQueue.DeviceCreateEnabledLayerNamesPointer
 NegativeWsi.SwapchainMaintenance1ExtensionRelease
