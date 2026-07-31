@@ -53,9 +53,11 @@ tradefed_java_library_host {
 java_test_host {
     name: "CtsVvlTestCases",
     test_suites: [
-        "cts",
         "general-tests",
     ],
+    test_options: {
+        unit_test: false,
+    },
     static_libs: [
         "VvlCtsHostLibrary",
     ],
